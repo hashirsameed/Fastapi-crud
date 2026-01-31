@@ -1,11 +1,11 @@
-# FastAPI CRUD Application 🚀
+# FastAPI CRUD Application
 
 A simple and clean **CRUD (Create, Read, Update, Delete)** application built using **FastAPI** and **SQLModel** with SQLite database.  
 This project demonstrates RESTful API design, database integration, and best practices in FastAPI.
 
 ---
 
-## 🧠 Features
+## Features
 
 - Create campaigns
 - Get all campaigns
@@ -18,7 +18,7 @@ This project demonstrates RESTful API design, database integration, and best pra
 
 ---
 
-## 🛠 Tech Stack
+## Tech Stack
 
 - **FastAPI**
 - **SQLModel**
@@ -29,7 +29,7 @@ This project demonstrates RESTful API design, database integration, and best pra
 
 ---
 
-## 📂 Project Structure
+## Project Structure
 
 ```text
 Fastapi-crud/
@@ -42,3 +42,4 @@ Fastapi-crud/
 ├── requirements.txt
 ├── README.md
 └── .venv/
+
