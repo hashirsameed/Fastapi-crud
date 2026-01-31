@@ -1,9 +1,52 @@
+from contextlib import asynccontextmanager
 from datetime import datetime
 from random import randint
-from fastapi import FastAPI, HTTPException, Response
+from time import timezone
+from typing import Annotated , Optional
+from fastapi import Depends, FastAPI, HTTPException, Response
+from sqlmodel import SQLModel, Session, create_engine , Field , select
 
 
-app = FastAPI()
+class Campaign(SQLModel, table=True):
+    campaign_id: Optional[int] = Field(default=None, primary_key=True)
+    name: str = Field(index=True)
+    due_date: Optional[datetime] = Field(default=None, index=True)
+    created_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        index=True
+    )
+
+
+sqlite_file_name = "omni_database.db"
+sqlite_url = f"sqlite:///{sqlite_file_name}"
+
+connect_args = {"check_same_thread": False}
+engine = create_engine(sqlite_url, connect_args=connect_args)
+
+def create_db_and_tables():
+    SQLModel.metadata.create_all(engine)
+
+def get_session():
+    with Session(engine) as session:
+        yield session
+
+
+SessionDEP = Annotated[Session,Depends(get_session)]
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    create_db_and_tables()
+    with session(engine) as session:
+        if not session.exec(select(campaign)).first():
+            session.add_all([
+                    campaign(name="summer launch",due_date=datetime.now()),
+                    campaign(name="Black day", due_date=datetime.now())
+            ])
+            session.commit()
+    yield
+
+app = FastAPI(lifespan=lifespan)
 
 
 @app.get("/")
